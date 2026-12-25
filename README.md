@@ -100,10 +100,3 @@ k6 run -e BASE_URL=http://localhost:4000 -e SHORT_CODE=yourcode loadtest/redirec
 | `GET` | `/:code` | Fast `302` redirect (with password/expiry/max-click checks) |
 | `POST` | `/:code/unlock` | Verify password for protected link |
 
-## Interview Talking Points
-
-1. **Base62 capacity:** 6 chars = $62^6 \approx 56.8\text{B}$ unique codes; 7 chars = $62^7 \approx 3.5\text{T}$.
-2. **Race-condition safety:** Atomic Redis `INCR` counter seeded past `1000000` (with Postgres unique constraint + retry fallback).
-3. **Resilience:** Redis Streams consumer group only calls `XACK` after Postgres commits the batch, preventing event loss on worker crash.
-4. **Privacy:** Raw visitor IPs are never stored — only `SHA-256(ip + salt)` for unique-visitor estimation.
-5. **Security:** Blocks unsafe URI schemes (`javascript:`, `data:`), reserves system routes (`api`, `health`, `dashboard`), hashes link passwords with bcrypt, and enforces sliding-window rate limits in Redis.
